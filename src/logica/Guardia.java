@@ -251,7 +251,7 @@ public class Guardia {
 						}
 						d.setTurno(turnos.get(cantTurnos), personas.get(k));
 						personas.get(k).turnos.add(turnos.get(cantTurnos));
-						equitativo.get(personas.get(k)).set(1, equitativo.get(personas.get(indice)).get(1)+1);
+						equitativo.get(personas.get(k)).set(1, equitativo.get(personas.get(k)).get(1)+1);
 					}
 				}
 
@@ -268,7 +268,7 @@ public class Guardia {
 						}
 						d.setTurno(turnos.get(cantTurnos), personas.get(k));
 						personas.get(k).turnos.add(turnos.get(cantTurnos));
-						equitativo.get(personas.get(k)).set(0, equitativo.get(personas.get(indice)).get(0)+1);
+						equitativo.get(personas.get(k)).set(0, equitativo.get(personas.get(k)).get(0)+1);
 					} 
 				}
 

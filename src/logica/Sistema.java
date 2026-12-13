@@ -3,6 +3,7 @@ package logica;
 import java.util.ArrayList;
 import java.time.LocalDate;
 import java.util.HashMap;
+
 import logica.Estudiante;
 
 public class Sistema {
@@ -55,6 +56,14 @@ public class Sistema {
 			propuestas=r.obtenerListaPropuesta();
 			r.planificarPeriodoReceso(propuestas,personas);
 			guardias.add(r);
+		}
+		for(Persona p:personas){
+			if(p instanceof Trabajador){
+			  Trabajador t=(Trabajador)p;
+			  if(t.getLicencia().getFechaVuelta().isAfter(fechaI) && t.getLicencia().getFechaVuelta().isBefore(fechaf)){
+				  t.setDisponibilidad('S');
+			  }
+			}
 		}
 
 
