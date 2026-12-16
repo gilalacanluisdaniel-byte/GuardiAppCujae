@@ -193,9 +193,30 @@ public class Guardia {
 
 	}
 
-	public HashMap<LocalDate,ArrayList<Persona>> obtenerListaPropuesta( ) {
-		// TODO Auto-generated method stub
-		return null;
+	public HashMap<LocalDate,ArrayList<Persona>> obtenerListaPropuesta(HashMap<LocalDate,ArrayList<String>>prop,ArrayList<Persona>personas) {
+		HashMap<LocalDate,ArrayList<Persona>>propuestas =new HashMap<LocalDate,ArrayList<Persona>>();
+		boolean encontrado=false;
+		int i=0;
+		
+		        for(LocalDate l: prop.keySet()){
+		        	ArrayList<String>carnets=prop.get(l);
+		        	ArrayList<Persona>lista=new ArrayList<Persona>();
+		        	for(String s: carnets){
+		        		encontrado=false;
+		        	    i=0;
+		        	 while(i<personas.size() && !encontrado){
+		        		if(personas.get(i).getCi().equals(s)){
+		        			encontrado=true;
+		        			lista.add(personas.get(i));
+		        		}
+		        		else{i++;}
+		        	 }
+		        	}
+		        	propuestas.put(l, lista);
+		        }
+		
+		
+		return propuestas;
 	}
 
 

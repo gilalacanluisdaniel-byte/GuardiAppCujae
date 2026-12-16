@@ -1,3 +1,4 @@
+
 package interfaz;
 
 import java.awt.BorderLayout;
@@ -7,22 +8,19 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
-import javax.swing.BorderFactory;
-import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
@@ -39,6 +37,7 @@ import logica.Turno;
 public class Principal extends JFrame {
 	private static final long serialVersionUID = 1L;
 	private Sistema sistema;
+
 	private JTable tabla;
 	private JLabel lblTitulo;
 
@@ -49,99 +48,99 @@ public class Principal extends JFrame {
 		setSize(900, 550);
 		setLocationRelativeTo(null);
 
-		// 1. Creamos un panel para la parte de arriba
 		JPanel panelNorte = new JPanel(new BorderLayout());
-
-		// 2. Agregamos la barra de herramientas a ese panel
 		panelNorte.add(crearBarraHerramientas(), BorderLayout.NORTH);
 
-		// 3. Tu título actual
 		lblTitulo = new JLabel("Seleccione una opción en los botones de arriba");
 		lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 14));
-		panelNorte.add(lblTitulo, BorderLayout.SOUTH); // Lo ponemos debajo de la barra
+		panelNorte.add(lblTitulo, BorderLayout.SOUTH);
 
 		JPanel contenido = new JPanel(new BorderLayout(0, 8));
 		contenido.setBorder(new EmptyBorder(10, 10, 10, 10));
 		setContentPane(contenido);
 
-		// 4. Agregamos todo el panel norte (barra + titulo) al contenido principal
 		contenido.add(panelNorte, BorderLayout.NORTH);
 
 		tabla = new JTable(new Tabla(new ArrayList<Persona>()));
 		tabla.setRowHeight(22);
 		tabla.getTableHeader().setReorderingAllowed(false);
 		contenido.add(new JScrollPane(tabla), BorderLayout.CENTER);
+
+		mostrarTodasLasPersonas();
 	}
 
-
-	//  Barra con botones visuales
-	private JToolBar crearBarraHerramientas()
-	{
+	private JToolBar crearBarraHerramientas() {
 		JToolBar toolBar = new JToolBar();
 		toolBar.setFloatable(false);
-		
+
 		JButton btnEditar = new JButton("Editar");
 		btnEditar.addActionListener(new ActionListener() {
-		    public void actionPerformed(ActionEvent e) {
-		        editarPersonaSeleccionada();
-		    }
+			public void actionPerformed(ActionEvent e) {
+				editarPersonaSeleccionada();
+			}
 		});
 
 		JButton btnEliminar = new JButton("Eliminar");
 		btnEliminar.addActionListener(new ActionListener() {
-		    public void actionPerformed(ActionEvent e) {
-		        eliminarPersonaSeleccionada();
-		    }
-		});
-
-
-		JButton btnRegistrar = new JButton("Registrar Persona");
-		btnRegistrar.addActionListener(new ActionListener() 
-		{
-			public void actionPerformed(ActionEvent e)
-			{
-				abrirFormularioRegistro(); // Llamamos al método que crearemos abajo
+			public void actionPerformed(ActionEvent e) {
+				eliminarPersonaSeleccionada();
 			}
 		});
 
-		JButton btnPersonas = new JButton(" Ver Personas");
-		btnPersonas.addActionListener(new ActionListener()
-		{
-			public void actionPerformed(ActionEvent e)
-			{
+		JButton btnRegistrar = new JButton("Registrar Persona");
+		btnRegistrar.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				abrirFormularioRegistro();
+			}
+		});
+
+		JButton btnPersonas = new JButton("Ver Personas");
+		btnPersonas.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
 				mostrarTodasLasPersonas();
 			}
 		});
 
-		JButton btnTurnos = new JButton(" Turnos");
-		btnTurnos.addActionListener(new ActionListener()
-		{
-			public void actionPerformed(ActionEvent e) 
-			{
-				mostrarTurnos(); // Aquí llamamos a la lógica que acabamos de poner
+		JButton btnPlanificar = new JButton("Planificar Guardia");
+		btnPlanificar.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				abrirFormularioPlanificarGuardia();
 			}
 		});
 
-		JButton btnReportes = new JButton(" Reportes");
-		btnReportes.addActionListener(new ActionListener() 
-		{
-			public void actionPerformed(ActionEvent e)
-			{
-				String[] opciones = {"Mujeres guardia sábado", "Estudiantes 2 festivos", "Trabajadores fin de mes", "Más guardias un día"};
-				int seleccion = JOptionPane.showOptionDialog(Principal.this, "Seleccione el reporte:", "Reportes",
-						JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opciones, opciones[0]);
+		JButton btnTurnos = new JButton("Turnos");
+		btnTurnos.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				mostrarTurnos();
+			}
+		});
 
-				if (seleccion == 0) 
-				{
+		JButton btnReportes = new JButton("Reportes");
+		btnReportes.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				String[] opciones = {
+						"Mujeres guardia sábado",
+						"Estudiantes 2 festivos",
+						"Trabajadores fin de mes",
+						"Más guardias un día"
+				};
+				int seleccion = JOptionPane.showOptionDialog(
+						Principal.this,
+						"Seleccione el reporte:",
+						"Reportes",
+						JOptionPane.DEFAULT_OPTION,
+						JOptionPane.INFORMATION_MESSAGE,
+						null,
+						opciones,
+						opciones[0]);
+
+				if (seleccion == 0) {
 					reporte1();
-				} else if (seleccion == 1) 
-				{
+				} else if (seleccion == 1) {
 					reporte2();
-				} else if (seleccion == 2)
-				{
+				} else if (seleccion == 2) {
 					reporte3();
-				} else if (seleccion == 3)
-				{
+				} else if (seleccion == 3) {
 					reporte4();
 				}
 			}
@@ -149,6 +148,7 @@ public class Principal extends JFrame {
 
 		toolBar.add(btnPersonas);
 		toolBar.addSeparator();
+		toolBar.add(btnPlanificar);
 		toolBar.add(btnTurnos);
 		toolBar.add(btnEditar);
 		toolBar.add(btnEliminar);
@@ -156,10 +156,9 @@ public class Principal extends JFrame {
 		toolBar.addSeparator();
 		toolBar.add(btnReportes);
 
-		return toolBar;  
+		return toolBar;
 	}
 
-	// logica tabla
 	private void mostrar(String titulo, List<? extends Persona> lista) {
 		lblTitulo.setText(titulo);
 		tabla.setModel(new Tabla(lista));
@@ -169,389 +168,535 @@ public class Principal extends JFrame {
 		mostrar("Todas las Personas Registradas", sistema.getPersonas());
 	}
 
+	private void abrirFormularioPlanificarGuardia() {
+		final JDialog dialogo = new JDialog(this, "Planificar Guardia", true);
+		dialogo.setSize(430, 420);
+		dialogo.setLocationRelativeTo(this);
+		dialogo.setLayout(new BorderLayout());
 
-	// logica boton turno
-	private void mostrarTurnos() 
-	{
+		JPanel panelCentro = new JPanel(new GridLayout(7, 2, 8, 8));
+		panelCentro.setBorder(new EmptyBorder(15, 15, 15, 15));
+
+		final JTextField txtId = new JTextField("1");
+		final JComboBox<String> cbTipo = new JComboBox<String>(new String[] { "Lectivo", "Receso" });
+		final JComboBox<String> cbDiaInicio = new JComboBox<String>(new String[] {
+				"Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"
+		});
+		final JTextField txtFechaInicio = new JTextField(LocalDate.now().toString());
+		final JTextField txtFechaFin = new JTextField(LocalDate.now().plusDays(30).toString());
+		final JTextField txtAusentes = new JTextField(); // CI separados por coma
+		final JTextField txtFestivos = new JTextField(); // Fechas yyyy-MM-dd separadas por coma
+
+		panelCentro.add(new JLabel("ID de la guardia:"));
+		panelCentro.add(txtId);
+		panelCentro.add(new JLabel("Tipo:"));
+		panelCentro.add(cbTipo);
+		panelCentro.add(new JLabel("Día de inicio:"));
+		panelCentro.add(cbDiaInicio);
+		panelCentro.add(new JLabel("Fecha inicio (yyyy-MM-dd):"));
+		panelCentro.add(txtFechaInicio);
+		panelCentro.add(new JLabel("Fecha fin (yyyy-MM-dd):"));
+		panelCentro.add(txtFechaFin);
+		panelCentro.add(new JLabel("Ausentes (CI con coma):"));
+		panelCentro.add(txtAusentes);
+		panelCentro.add(new JLabel("Festivos (fecha con coma):"));
+		panelCentro.add(txtFestivos);
+
+		JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+		JButton btnAceptar = new JButton("Planificar");
+		JButton btnCancelar = new JButton("Cancelar");
+
+		btnAceptar.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				try {
+					int id = Integer.parseInt(txtId.getText().trim());
+					String tipo = cbTipo.getSelectedItem().toString();
+					String diaInicio = cbDiaInicio.getSelectedItem().toString();
+					LocalDate fechaInicio = LocalDate.parse(txtFechaInicio.getText().trim());
+					LocalDate fechaFin = LocalDate.parse(txtFechaFin.getText().trim());
+
+					ArrayList<String> ausentes = new ArrayList<String>();
+					String textoAusentes = txtAusentes.getText().trim();
+					if (!textoAusentes.isEmpty()) {
+						String[] partesAusentes = textoAusentes.split(",");
+						int i = 0;
+						while (i < partesAusentes.length) {
+							String ci = partesAusentes[i].trim();
+							if (!ci.isEmpty()) {
+								ausentes.add(ci);
+							}
+							i++;
+						}
+					}
+
+					ArrayList<LocalDate> festivos = new ArrayList<LocalDate>();
+					String textoFestivos = txtFestivos.getText().trim();
+
+					if (!textoFestivos.isEmpty()) {
+						String[] partesFestivos = textoFestivos.split(",");
+						int j = 0;
+						while (j < partesFestivos.length) {
+							String fechaStr = partesFestivos[j].trim();
+							if (!fechaStr.isEmpty()) {
+								festivos.add(LocalDate.parse(fechaStr));
+							}
+							j++;
+						}
+					}
+
+					// Llamada a la lógica existente
+
+					if(tipo.toUpperCase().equals("LECTIVO")){
+						sistema.planificarGuardia(id, tipo, diaInicio, fechaInicio, fechaFin, ausentes, festivos,null);
+					}
+					else{
+						LocalDate fecha=fechaInicio;
+					while(fecha.isBefore(fechaFin)){		
+					 if(fecha.getDayOfWeek()==DayOfWeek.SATURDAY||fecha.getDayOfWeek()==DayOfWeek.SUNDAY){						
+							HashMap<LocalDate,ArrayList<String>>propuestas=new HashMap<LocalDate,ArrayList<String>>();
+                            //Guardar lo obtenido?						
+							pedirPropuestas(fecha.getDayOfWeek().toString(),fecha.getDayOfMonth());
+							
+							
+							if(fecha.getDayOfWeek()==DayOfWeek.SATURDAY){
+								fecha=fecha.plusDays(1);
+							}
+							else{
+								fecha=fecha.plusDays(6);
+							}
+						}
+						 else{
+							 fecha=fecha.plusDays(1);
+						 }
+					 }
+					
+					}
+					dialogo.dispose();
+					JOptionPane.showMessageDialog(Principal.this, "Guardia planificada correctamente.");
+				} catch (Exception ex) {
+					JOptionPane.showMessageDialog(dialogo, "Error: " + ex.getMessage(), "Error al planificar", JOptionPane.ERROR_MESSAGE);
+				}
+			}
+		});
+
+		btnCancelar.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				dialogo.dispose();
+			}
+		});
+
+		panelBotones.add(btnAceptar);
+		panelBotones.add(btnCancelar);
+
+		dialogo.add(panelCentro, BorderLayout.CENTER);
+		dialogo.add(panelBotones, BorderLayout.SOUTH);
+		dialogo.setVisible(true);
+	}
+
+
+	private void pedirPropuestas(String dia,int fecha){
+		final ArrayList<String>propuestas=new ArrayList<String>();
+		final JDialog dialogo = new JDialog(this, "Obtener Propuestas", true);
+		dialogo.setSize(430, 420);
+		dialogo.setLocationRelativeTo(this);
+		dialogo.setLayout(new BorderLayout());
+
+		JPanel panelCentro = new JPanel(new GridLayout(7, 2, 8, 8));
+		panelCentro.setBorder(new EmptyBorder(15, 15, 15, 15));
+		final JTextField carnets=new JTextField();
+
+		panelCentro.add(new JLabel(dia));
+		panelCentro.add(new JLabel(String.valueOf(fecha)));
+		panelCentro.add(new JLabel("Propuestas (CI con comas) :"));
+		panelCentro.add(carnets);
+
+		JPanel panelBotones=new JPanel(new FlowLayout(FlowLayout.RIGHT));
+		JButton btnAceptar = new JButton("Aceptar");
+		JButton btnCancelar = new JButton("Cancelar");
+
+		btnAceptar.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				try {      
+					ArrayList<String> listado = new ArrayList<String>();
+					String textoPropuestas = carnets.getText().trim();
+					if (!textoPropuestas.isEmpty()) {
+						String[] partesPropuestas = textoPropuestas.split(",");
+						int i = 0;
+						while (i < partesPropuestas.length) {
+							String ci = partesPropuestas[i].trim();
+							if (!ci.isEmpty()) {
+								propuestas.add(ci);
+							}
+							i++;
+						}
+
+					}
+				}
+				catch(Exception ex){
+					JOptionPane.showMessageDialog(dialogo, "Error: " + ex.getMessage(), "Error al planificar", JOptionPane.ERROR_MESSAGE);
+					
+				}
+			}  
+		});
+		
+		btnCancelar.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				dialogo.dispose();
+			}
+		});
+
+		panelBotones.add(btnAceptar);
+		panelBotones.add(btnCancelar);
+
+		dialogo.add(panelCentro, BorderLayout.CENTER);
+		dialogo.add(panelBotones, BorderLayout.SOUTH);
+		dialogo.setVisible(true);
+	}
+
+
+
+
+	private void mostrarTurnos() {
 		String ciBuscar = JOptionPane.showInputDialog(this, "Ingrese el CI de la persona para ver sus turnos:");
-		if (ciBuscar != null && !ciBuscar.trim().isEmpty()) 
-		{
-
+		if (ciBuscar != null && !ciBuscar.trim().isEmpty()) {
 			Persona personaEncontrada = null;
 
-			for (Persona p : sistema.getPersonas())
-			{
-				if (p.getCi().equals(ciBuscar.trim()))
-				{
+			for (Persona p : sistema.getPersonas()) {
+				if (p.getCi() != null && p.getCi().equals(ciBuscar.trim())) {
 					personaEncontrada = p;
 					break;
 				}
 			}
-			if (personaEncontrada != null)
-			{
-				ArrayList<Turno> listaTurnos = personaEncontrada.getTurnos(); 
 
-				if (listaTurnos == null || listaTurnos.isEmpty()) 
-				{
-					JOptionPane.showMessageDialog(this, "La persona " + personaEncontrada.getNombreApellidos() + " no tiene turnos asignados.", "Sin turnos", JOptionPane.INFORMATION_MESSAGE);
-				} else 
-				{
-					// 4. Mostramos los turnos en un cuadro de texto
+			if (personaEncontrada != null) {
+				ArrayList<Turno> listaTurnos = personaEncontrada.getTurnos();
+
+				// CORREGIDO: faltaba el ||
+				if (listaTurnos == null || listaTurnos.isEmpty()) {
+					JOptionPane.showMessageDialog(this,"La persona " + personaEncontrada.getNombreApellidos() + " no tiene turnos asignados.","Sin turnos",JOptionPane.INFORMATION_MESSAGE);
+				} else {
 					StringBuilder mensaje = new StringBuilder();
 					mensaje.append("Turnos de: ").append(personaEncontrada.getNombreApellidos()).append("\n\n");
 
-					for (Turno t : listaTurnos) 
-					{
-						mensaje.append("- ").append(t.toString()).append("\n"); 
+					for (Turno t : listaTurnos) {
+						mensaje.append("- Fecha: ").append(t.getFecha())
+						.append(" (").append(t.getDia()).append(")")
+						.append(" | Horario: ").append(t.getHorainicio())
+						.append(" - ").append(t.getHoraFin())
+						.append(" [ID: ").append(t.getId()).append("]\n");
 					}
 
-					// Mostramos el resultado en una ventana emergente con scroll
 					JTextArea textArea = new JTextArea(mensaje.toString());
 					textArea.setEditable(false);
 					textArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
 					JScrollPane scrollPane = new JScrollPane(textArea);
-					scrollPane.setPreferredSize(new Dimension(400, 200));
+					scrollPane.setPreferredSize(new Dimension(450, 200));
 
 					JOptionPane.showMessageDialog(this, scrollPane, "Consulta de Turnos", JOptionPane.INFORMATION_MESSAGE);
 				}
-			} else 
-			{
-				// Si no se encuentra la persona
-				JOptionPane.showMessageDialog(this, "No se encontró ninguna persona con el CI: " + ciBuscar, "Error", JOptionPane.ERROR_MESSAGE);
+			} else {
+				JOptionPane.showMessageDialog(this,"No se encontró ninguna persona con el CI: " + ciBuscar,"Error",JOptionPane.ERROR_MESSAGE);
 			}
 		}
-
 	}
+
 	private void editarPersonaSeleccionada() {
-	    int filaSeleccionada = tabla.getSelectedRow();
+		int filaSeleccionada = tabla.getSelectedRow();
 
-	    if (filaSeleccionada == -1) {
-	        JOptionPane.showMessageDialog(this, "Por favor, seleccione una persona de la tabla primero.", "Aviso", JOptionPane.WARNING_MESSAGE);
-	    } else {
-	        String ciBuscar = (String) tabla.getValueAt(filaSeleccionada, 3);
-	        Persona personaEditar = null;
-	        
-	        for (Persona p : sistema.getPersonas()) {
-	            if (p.getCi().equals(ciBuscar)) {
-	                personaEditar = p;
-	                break;
-	            }
-	        }
+		if (filaSeleccionada == -1) {
+			JOptionPane.showMessageDialog(this, "Por favor, seleccione una persona de la tabla primero.", "Aviso", JOptionPane.WARNING_MESSAGE);
+		} else {
+			String ciBuscar = (String) tabla.getValueAt(filaSeleccionada, 3);
+			Persona personaEditar = null;
+			ArrayList<Persona> listaPersonas = sistema.getPersonas();
+			int i = 0;
 
-	        if ( personaEditar != null) {
-	        	final Persona personaFinal=personaEditar;
-	            final JDialog dialogo = new JDialog(this, "Editar Persona", true);
-	            dialogo.setSize(400, 320); // Un poco más alto para acomodar el nuevo panel
-	            dialogo.setLocationRelativeTo(this);
-	            dialogo.setLayout(new BorderLayout());
+			while (i < listaPersonas.size() && personaEditar == null) {
+				Persona p = listaPersonas.get(i);
+				if (p.getCi() != null && p.getCi().equals(ciBuscar)) {
+					personaEditar = p;
+				} else {
+					i++;
+				}
+			}
 
-	            // Panel de los campos de texto
-	            JPanel panelCentro = new JPanel(new GridLayout(4, 2, 10, 10));
-	            panelCentro.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+			if (personaEditar != null) {
+				final Persona personaFinal = personaEditar;
+				final JDialog dialogo = new JDialog(this, "Editar Persona", true);
+				dialogo.setSize(400, 320);
+				dialogo.setLocationRelativeTo(this);
+				dialogo.setLayout(new BorderLayout());
 
-	            String[] partesNombre = personaEditar.getNombreApellidos().split(" ");
-	            String n1 = partesNombre[0];
-	            String a1 = partesNombre.length > 1 ? partesNombre[1] : "";
-	            String a2 = partesNombre.length > 2 ? partesNombre[2] : "";
+				JPanel panelCentro = new JPanel(new GridLayout(4, 2, 10, 10));
+				panelCentro.setBorder(new EmptyBorder(15, 15, 15, 15));
 
-	            final JTextField txtNombre = new JTextField(n1);
-	            final JTextField txtApellido1 = new JTextField(a1);
-	            final JTextField txtApellido2 = new JTextField(a2);
-	            JTextField txtCi = new JTextField(personaEditar.getCi());
-	            txtCi.setEditable(false); // El CI no se puede cambiar
+				panelCentro.add(new JLabel("CI (no editable):"));
+				JTextField txtCi = new JTextField(personaFinal.getCi());
+				txtCi.setEditable(false);
+				panelCentro.add(txtCi);
 
-	            panelCentro.add(new JLabel("Nombre:"));
-	            panelCentro.add(txtNombre);
-	            panelCentro.add(new JLabel("1er Apellido:"));
-	            panelCentro.add(txtApellido1);
-	            panelCentro.add(new JLabel("2do Apellido:"));
-	            panelCentro.add(txtApellido2);
-	            panelCentro.add(new JLabel("CI (No editable):"));
-	            panelCentro.add(txtCi);
+				panelCentro.add(new JLabel("Nombre y Apellidos:"));
+				final JTextField txtNombre = new JTextField(personaFinal.getNombreApellidos());
+				panelCentro.add(txtNombre);
 
-	            // Panel para el Tipo (Trabajador o Estudiante)
-	            JPanel panelTipo = new JPanel(new FlowLayout(FlowLayout.LEFT));
-	            panelTipo.setBorder(BorderFactory.createEmptyBorder(0, 15, 10, 15));
-	            panelTipo.add(new JLabel("Tipo: "));
-	            final JRadioButton rbTrabajador = new JRadioButton("Trabajador");
-	            JRadioButton rbEstudiante = new JRadioButton("Estudiante");
-	            
-	            // Seleccionamos por defecto el tipo que ya tiene la persona
-	            if (personaEditar instanceof Trabajador) {
-	                rbTrabajador.setSelected(true);
-	            } else {
-	                rbEstudiante.setSelected(true);
-	            }
-	            
-	            ButtonGroup grupoTipo = new ButtonGroup();
-	            grupoTipo.add(rbTrabajador);
-	            grupoTipo.add(rbEstudiante);
-	            panelTipo.add(rbTrabajador);
-	            panelTipo.add(rbEstudiante);
+				panelCentro.add(new JLabel("Tipo:"));
+				final JComboBox<String> cbTipo = new JComboBox<String>(new String[] { "Estudiante", "Trabajador" });
+				if (personaFinal instanceof Trabajador) {
+					cbTipo.setSelectedItem("Trabajador");
+				} else {
+					cbTipo.setSelectedItem("Estudiante");
+				}
+				panelCentro.add(cbTipo);
 
-	            // Panel de botones
-	            JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-	            JButton btnAceptar = new JButton("Guardar Cambios");
-	            JButton btnCancelar = new JButton("Cancelar");
-	            panelBotones.add(btnAceptar);
-	            panelBotones.add(btnCancelar);
+				panelCentro.add(new JLabel("Disponibilidad:"));
+				final JComboBox<String> cbDisp = new JComboBox<String>(new String[] { "S", "N" });
+				cbDisp.setSelectedItem(personaFinal.getDisponibilidad() ? "S" : "N");
+				panelCentro.add(cbDisp);
 
-	            dialogo.add(panelCentro, BorderLayout.CENTER);
-	            dialogo.add(panelTipo, BorderLayout.NORTH);
-	            dialogo.add(panelBotones, BorderLayout.SOUTH);
+				JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+				JButton btnGuardar = new JButton("Guardar");
+				JButton btnCancelar = new JButton("Cancelar");
 
-	            btnCancelar.addActionListener(new ActionListener() {
-	                public void actionPerformed(ActionEvent e) {
-	                    dialogo.dispose();
-	                }
-	            });
+				btnGuardar.addActionListener(new ActionListener() {
+					public void actionPerformed(ActionEvent e) {
+						try {
+							String nuevoNombre = txtNombre.getText().trim();
+							if (nuevoNombre.isEmpty()) {
+								throw new IllegalArgumentException("El nombre no puede estar vacío");
+							}
+							char nuevaDisp = cbDisp.getSelectedItem().toString().charAt(0);
+							String nuevoTipo = cbTipo.getSelectedItem().toString();
 
-	            btnAceptar.addActionListener(new ActionListener() {
-	                public void actionPerformed(ActionEvent e) {
-	                    String nuevoNombre = txtNombre.getText().trim();
-	                    String nuevoAp1 = txtApellido1.getText().trim();
-	                    String nuevoAp2 = txtApellido2.getText().trim();
+							boolean eraTrabajador = (personaFinal instanceof Trabajador);
+							boolean esTrabajador = nuevoTipo.equals("Trabajador");
 
-	                    if (nuevoNombre.isEmpty() || nuevoAp1.isEmpty()) {
-	                        JOptionPane.showMessageDialog(dialogo, "El nombre y el primer apellido son obligatorios.", "Error", JOptionPane.ERROR_MESSAGE);
-	                    } else {
-	                        try {
-	                            String nombreCompleto = nuevoNombre + " " + nuevoAp1 + " " + nuevoAp2;
-	                            
-	                            // Mantenemos el sexo original de la persona ya que no se edita en esta ventana
-	                            char sexoOriginal = personaFinal.getSexo();
+							personaFinal.setNombreApellidos(nuevoNombre);
+							personaFinal.setDisponibilidad(nuevaDisp);
 
-	                            if (rbTrabajador.isSelected()) {
-	                                // Si se seleccionó Trabajador
-	                                if (personaFinal instanceof Trabajador) {
-	                                    // Ya era trabajador, solo actualizamos el nombre
-	                                    personaFinal.setNombreApellidos(nombreCompleto);
-	                                } else {
-	                                    // Era estudiante, lo borramos y creamos el Trabajador
-	                                    Trabajador nuevo = new Trabajador(personaFinal.getCi(), nombreCompleto, sexoOriginal, 'S', null, null, "Ninguno");
-	                                    sistema.getPersonas().remove(personaFinal);
-	                                    sistema.agregarPersona(nuevo);
-	                                }
-	                            } else {
-	                                // Si se seleccionó Estudiante
-	                                if (personaFinal instanceof Estudiante) {
-	                                    // Ya era estudiante, solo actualizamos el nombre
-	                                    personaFinal.setNombreApellidos(nombreCompleto);
-	                                } else {
-	                                    // Era trabajador, lo borramos y creamos el Estudiante
-	                                    Estudiante nuevo = new Estudiante(personaFinal.getCi(), nombreCompleto, sexoOriginal, 'S');
-	                                    sistema.getPersonas().remove(personaFinal);
-	                                    sistema.agregarPersona(nuevo);
-	                                }
-	                            }
+							if (eraTrabajador != esTrabajador) {
+								Persona nuevaPersona;
+								if (esTrabajador) {
+									nuevaPersona = new Trabajador(
+											personaFinal.getCi(),
+											nuevoNombre,
+											personaFinal.getSexo(),
+											nuevaDisp,
+											null,
+											LocalDate.now().plusDays(10),
+											"Ninguno");
+								} else {
+									nuevaPersona = new Estudiante(
+											personaFinal.getCi(),
+											nuevoNombre,
+											personaFinal.getSexo(),
+											nuevaDisp);
+								}
 
-	                            mostrarTodasLasPersonas(); // Refrescamos la tabla
-	                            dialogo.dispose();
-	                            JOptionPane.showMessageDialog(Principal.this, "Datos actualizados correctamente.");
+								if (personaFinal.getTurnos() != null && nuevaPersona.getTurnos() != null) {
+									nuevaPersona.getTurnos().addAll(personaFinal.getTurnos());
+								}
 
-	                        } catch (IllegalArgumentException ex) {
-	                            JOptionPane.showMessageDialog(dialogo, "Error: " + ex.getMessage(), "Error de validación", JOptionPane.ERROR_MESSAGE);
-	                        }
-	                    }
-	                }
-	            });
+								ArrayList<Persona> personas = sistema.getPersonas();
+								int j = 0;
+								boolean reemplazado = false;
+								while (j < personas.size() && !reemplazado) {
+									if (personas.get(j).getCi() != null && personas.get(j).getCi().equals(personaFinal.getCi())) {
+										personas.set(j, nuevaPersona);
+										reemplazado = true;
+									} else {
+										j++;
+									}
+								}
+							}
 
-	            dialogo.setVisible(true);
-	        }
-	    }
+							dialogo.dispose();
+							mostrarTodasLasPersonas();
+						} catch (Exception ex) {
+							JOptionPane.showMessageDialog(dialogo, "Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+						}
+					}
+				});
+
+				btnCancelar.addActionListener(new ActionListener() {
+					public void actionPerformed(ActionEvent e) {
+						dialogo.dispose();
+					}
+				});
+
+				panelBotones.add(btnGuardar);
+				panelBotones.add(btnCancelar);
+
+				dialogo.add(panelCentro, BorderLayout.CENTER);
+				dialogo.add(panelBotones, BorderLayout.SOUTH);
+				dialogo.setVisible(true);
+			}
+		}
 	}
 
+
+	// MÉTODO FALTANTE: Eliminar persona
 	private void eliminarPersonaSeleccionada() {
-	    int filaSeleccionada = tabla.getSelectedRow();
+		int filaSeleccionada = tabla.getSelectedRow();
+		if (filaSeleccionada == -1) {
+			JOptionPane.showMessageDialog(this, "Por favor, seleccione una persona de la tabla primero.", "Aviso", JOptionPane.WARNING_MESSAGE);
 
-	    if (filaSeleccionada == -1) {
-	        JOptionPane.showMessageDialog(this, "Por favor, seleccione una persona de la tabla primero.", "Aviso", JOptionPane.WARNING_MESSAGE);
-	    } else {
-	        // Obtenemos el CI de la columna 3 (según tu tabla)
-	        String ci = (String) tabla.getValueAt(filaSeleccionada, 3);
-	        
-	        // Buscamos a la persona en el sistema
-	        Persona personaAEliminar = null;
-	        for (Persona p : sistema.getPersonas()) {
-	            if (p.getCi().equals(ci)) {
-	                personaAEliminar = p;
-	            }
-	        }
+		}else{
 
-	        if (personaAEliminar != null) {
-	            int confirmacion = JOptionPane.showConfirmDialog(this, 
-	                "¿Está seguro que desea eliminar a " + personaAEliminar.getNombreApellidos() + "?", 
-	                "Confirmar Eliminación", 
-	                JOptionPane.YES_NO_OPTION);
+			String ciBuscar = (String) tabla.getValueAt(filaSeleccionada, 3);
+			int confirm = JOptionPane.showConfirmDialog(this,"¿Seguro que desea eliminar a la persona con CI " + ciBuscar + "?","Confirmar eliminación",JOptionPane.YES_NO_OPTION);
 
-	            if (confirmacion == JOptionPane.YES_OPTION) {
-	                sistema.getPersonas().remove(personaAEliminar);
-	                mostrarTodasLasPersonas(); // Refrescamos la tabla
-	                JOptionPane.showMessageDialog(this, "Persona eliminada correctamente.");
-	            }
-	        }
-	    }
+			if (confirm == JOptionPane.YES_OPTION) {
+				boolean eliminado = false;
+				ArrayList<Persona> personas = sistema.getPersonas();
+				int i=0;
+				while(i<personas.size() && !eliminado){
+					Persona p = personas.get(i);
+
+
+					if (p.getCi() != null && p.getCi().equals(ciBuscar)) {
+						personas.remove(i);
+						eliminado = true;
+					}
+					else{
+						i++;
+					}
+				} 
+				if(eliminado){
+
+					mostrarTodasLasPersonas();
+					JOptionPane.showMessageDialog(this, "Persona eliminada correctamente.");
+				} else {
+					JOptionPane.showMessageDialog(this, "No se pudo eliminar la persona.", "Error", JOptionPane.ERROR_MESSAGE);
+				}
+			}
+		}
 	}
 
+	// MÉTODO FALTANTE: Registrar persona
 	private void abrirFormularioRegistro() {
-		final JDialog dialogo = new JDialog(this, "Registrar Nueva Persona", true);
-		dialogo.setSize(400, 350);
+		final JDialog dialogo = new JDialog(this, "Registrar Persona", true);
+		dialogo.setSize(420, 380);
 		dialogo.setLocationRelativeTo(this);
 		dialogo.setLayout(new BorderLayout());
 
-		// 2. Panel central para los campos de texto
-		JPanel panelCentro = new JPanel(new GridLayout(4, 2, 10, 10));
-		panelCentro.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+		JPanel panelCentro = new JPanel(new GridLayout(7, 2, 8, 8));
+		panelCentro.setBorder(new EmptyBorder(15, 15, 15, 15));
 
-		final JTextField txtNombre = new JTextField();
-		final JTextField txtApellido1 = new JTextField();
-		final JTextField txtApellido2 = new JTextField();
+		final JComboBox<String> cbTipo = new JComboBox<String>(new String[] { "Estudiante", "Trabajador" });
 		final JTextField txtCi = new JTextField();
+		final JTextField txtNombre = new JTextField();
+		final JComboBox<String> cbSexo = new JComboBox<String>(new String[] { "M", "F" });
+		final JComboBox<String> cbDisp = new JComboBox<String>(new String[] { "S", "N" });
+		final JTextField txtMotivo = new JTextField("Ninguno");
+		final JTextField txtFechaVuelta = new JTextField(LocalDate.now().plusDays(10).toString());
 
-		panelCentro.add(new JLabel("Nombre:"));
-		panelCentro.add(txtNombre);
-		panelCentro.add(new JLabel("1er Apellido:"));
-		panelCentro.add(txtApellido1);
-		panelCentro.add(new JLabel("2do Apellido:"));
-		panelCentro.add(txtApellido2);
+		panelCentro.add(new JLabel("Tipo:"));
+		panelCentro.add(cbTipo);
 		panelCentro.add(new JLabel("CI (11 dígitos):"));
 		panelCentro.add(txtCi);
 
-		// 3. Panel para los RadioButtons
-		JPanel panelRadios = new JPanel(new GridLayout(2, 1));
-		panelRadios.setBorder(BorderFactory.createEmptyBorder(0, 15, 10, 15));
+		panelCentro.add(new JLabel("Nombre y Apellidos:"));
+		panelCentro.add(txtNombre);
+		panelCentro.add(new JLabel("Sexo:"));
+		panelCentro.add(cbSexo);
+		panelCentro.add(new JLabel("Disponibilidad:"));
+		panelCentro.add(cbDisp);
+		panelCentro.add(new JLabel("Motivo Licencia (Trabajador):"));
+		panelCentro.add(txtMotivo);
+		panelCentro.add(new JLabel("Fecha Vuelta yyyy-MM-dd (Trab.):"));
+		panelCentro.add(txtFechaVuelta);
 
-		// Grupo Tipo
-		JPanel panelTipo = new JPanel(new FlowLayout(FlowLayout.LEFT));
-		panelTipo.add(new JLabel("Tipo: "));
-		final JRadioButton rbTrabajador = new JRadioButton("Trabajador", true);
-		JRadioButton rbEstudiante = new JRadioButton("Estudiante");
-		ButtonGroup grupoTipo = new ButtonGroup();
-		grupoTipo.add(rbTrabajador);
-		grupoTipo.add(rbEstudiante);
-		panelTipo.add(rbTrabajador);
-		panelTipo.add(rbEstudiante);
-
-		// Grupo Sexo
-		JPanel panelSexo = new JPanel(new FlowLayout(FlowLayout.LEFT));
-		panelSexo.add(new JLabel("Sexo: "));
-		final JRadioButton rbVaron = new JRadioButton("Varón", true);
-		JRadioButton rbHembra = new JRadioButton("Hembra");
-		ButtonGroup grupoSexo = new ButtonGroup();
-		grupoSexo.add(rbVaron);
-		grupoSexo.add(rbHembra);
-		panelSexo.add(rbVaron);
-		panelSexo.add(rbHembra);
-
-		panelRadios.add(panelTipo);
-		panelRadios.add(panelSexo);
-
-		// 4. Panel inferior para los botones Aceptar/Cancelar
 		JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-		JButton btnAceptar = new JButton("Aceptar");
+		JButton btnGuardar = new JButton("Registrar");
 		JButton btnCancelar = new JButton("Cancelar");
-		panelBotones.add(btnAceptar);
-		panelBotones.add(btnCancelar);
 
-		// 5. Ensamblamos la ventana
-		dialogo.add(panelCentro, BorderLayout.CENTER);
-		dialogo.add(panelRadios, BorderLayout.NORTH);
-		dialogo.add(panelBotones, BorderLayout.SOUTH);
+		btnGuardar.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				try {
+					String tipo = cbTipo.getSelectedItem().toString();
+					String ci = txtCi.getText().trim();
+					String nombre = txtNombre.getText().trim();
+					char sexo = cbSexo.getSelectedItem().toString().charAt(0);
+					char disp = cbDisp.getSelectedItem().toString().charAt(0);
 
-		// 6. Lógica del botón Cancelar
-		btnCancelar.addActionListener(new ActionListener(){
-			public void actionPerformed(ActionEvent e){
+					Persona nueva;
+					if (tipo.equals("Estudiante")) {
+						nueva = new Estudiante(ci, nombre, sexo, disp);
+					} else {
+						LocalDate fechaVuelta = LocalDate.parse(txtFechaVuelta.getText().trim());
+						String motivo = txtMotivo.getText().trim();
+						nueva = new Trabajador(ci, nombre, sexo, disp, null, fechaVuelta, motivo);
+					}
+
+					sistema.agregarPersona(nueva);
+					dialogo.dispose();
+					mostrarTodasLasPersonas();
+				} catch (Exception ex) {
+					JOptionPane.showMessageDialog(dialogo, "Error: " + ex.getMessage(), "Error al registrar", JOptionPane.ERROR_MESSAGE);
+				}
+			}
+		});
+
+		btnCancelar.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
 				dialogo.dispose();
 			}
 		});
-			// 7. Lógica del botón Aceptar
-			btnAceptar.addActionListener(new ActionListener()
-			{
-				public void actionPerformed(ActionEvent e) {
-		            String nombre = txtNombre.getText().trim();
-		            String apellido1 = txtApellido1.getText().trim();
-		            String ci = txtCi.getText().trim();
 
-		            // Validamos paso a paso con if-else
-		            if (nombre.isEmpty() || apellido1.isEmpty() || ci.isEmpty()) {
-		                JOptionPane.showMessageDialog(dialogo, "Los campos Nombre, 1er Apellido y CI son obligatorios.", "Error", JOptionPane.ERROR_MESSAGE);
-		            } else if (ci.length() != 11) {
-		                JOptionPane.showMessageDialog(dialogo, "El CI debe tener exactamente 11 dígitos.", "Error", JOptionPane.ERROR_MESSAGE);
-		            } else {
+		panelBotones.add(btnGuardar);
+		panelBotones.add(btnCancelar);
 
-		            	try {
-		                    String apellido2 = txtApellido2.getText().trim();
-		                    String nombreCompleto = nombre + " " + apellido1 + " " + apellido2;
-		                    
-		                    char sexo = rbVaron.isSelected() ? 'M' : 'F';
+		dialogo.add(panelCentro, BorderLayout.CENTER);
+		dialogo.add(panelBotones, BorderLayout.SOUTH);
+		dialogo.setVisible(true);
+	}
 
-		                    if (rbTrabajador.isSelected()) {
-		                        Trabajador nuevo = new Trabajador(ci, nombreCompleto, sexo, 'S', null, null, "Ninguno");
-		                        sistema.agregarPersona(nuevo);
-		                    } else {
-		                        Estudiante nuevo = new Estudiante(ci, nombreCompleto, sexo, 'S');
-		                        sistema.agregarPersona(nuevo);
-		                    }
-
-		                    // Actualizamos la tabla, cerramos el diálogo y avisamos
-		                    mostrarTodasLasPersonas(); 
-		                    dialogo.dispose();
-		                    JOptionPane.showMessageDialog(Principal.this, "Persona registrada con éxito.");
-
-		                } catch (IllegalArgumentException ex) {
-		                    // Atrapamos los errores lanzados por tu clase Persona
-		                    JOptionPane.showMessageDialog(dialogo, "Error al registrar: " + ex.getMessage(), "Error de validación", JOptionPane.ERROR_MESSAGE);
-		                }
-		            }
-		        }
-		    });
-
-		    dialogo.setVisible(true);
-		}
-
-
-		// reportes
-		private Integer pedirIdGuardia() {
-			Integer idGuardia = null; 
-		    
-		    String texto = JOptionPane.showInputDialog(this, "Identificador de la guardia:", "Reporte", JOptionPane.QUESTION_MESSAGE);
-
-		    if (texto != null) { 
-		        try {
-		            idGuardia = Integer.parseInt(texto.trim()); 
-		        } catch (NumberFormatException ex) {
-		            JOptionPane.showMessageDialog(this, "El identificador debe ser un numero entero.", "Error", JOptionPane.ERROR_MESSAGE);
-		        }
-		    }
-
-		    return idGuardia; 
-		}
-
-		private void reporte1() {
-			Integer id = pedirIdGuardia();
-			if (id != null) {
-				mostrar("Reporte 1: Mujeres que hicieron guardia los sábados (guardia " + id + ")", sistema.mujeresGuardiaSabado(id));
+	// MÉTODOS FALTANTES DE REPORTES
+	private void reporte1() {
+		String idStr = JOptionPane.showInputDialog(this, "Ingrese el ID de la guardia para ver mujeres en sábado:");
+		if (idStr == null || idStr.trim().isEmpty()) return;
+		try {
+			int id = Integer.parseInt(idStr.trim());
+			ArrayList<Estudiante> lista = sistema.mujeresGuardiaSabado(id);
+			mostrar("Mujeres en guardia sábado (ID " + id + ")", lista);
+			if (lista.isEmpty()) {
+				JOptionPane.showMessageDialog(this, "No hay mujeres en guardia sábado para ese ID.");
 			}
-		}
-
-		private void reporte2() {
-			Integer id = pedirIdGuardia();
-			if (id != null) {
-				mostrar("Reporte 2: Estudiantes con guardia en dos días festivos (guardia " + id + ")", sistema.estudiantesDosFestivos(id));
-			}
-		}
-
-		private void reporte3() {
-			mostrar("Reporte 3: Trabajadores que se incorporan a fin de mes", sistema.entrarFinMes());
-		}
-
-		private void reporte4() {
-			String[] dias = { "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo" };
-			JComboBox<String> combo = new JComboBox<String>(dias);
-			int op = JOptionPane.showConfirmDialog(this, combo, "Día de la semana", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
-			if (op == JOptionPane.OK_OPTION) {
-				String dia = (String) combo.getSelectedItem();
-				mostrar("Reporte 4: Estudiantes con más guardias el " + dia, sistema.masGuardiaDia(dia));
-			}
+		} catch (NumberFormatException ex) {
+			JOptionPane.showMessageDialog(this, "ID inválido", "Error", JOptionPane.ERROR_MESSAGE);
 		}
 	}
+
+	private void reporte2() {
+		String idStr = JOptionPane.showInputDialog(this, "Ingrese el ID de la guardia para ver estudiantes con 2 festivos:");
+		if (idStr == null || idStr.trim().isEmpty()) return;
+		try {
+			int id = Integer.parseInt(idStr.trim());
+			ArrayList<Estudiante> lista = sistema.estudiantesDosFestivos(id);
+			mostrar("Estudiantes con 2 festivos (ID " + id + ")", lista);
+			if (lista.isEmpty()) {
+				JOptionPane.showMessageDialog(this, "No hay estudiantes con 2 festivos para ese ID.");
+			}
+		} catch (NumberFormatException ex) {
+			JOptionPane.showMessageDialog(this, "ID inválido", "Error", JOptionPane.ERROR_MESSAGE);
+		}
+	}
+
+	private void reporte3() {
+		ArrayList<Trabajador> lista = sistema.entrarFinMes();
+		mostrar("Trabajadores de fin de mes", lista);
+		if (lista.isEmpty()) {
+			JOptionPane.showMessageDialog(this, "No hay trabajadores que cumplan el criterio de fin de mes.");
+		}
+	}
+
+	private void reporte4() {
+		String dia = JOptionPane.showInputDialog(this, "Ingrese el día (Lunes, Martes, ..., Sabado, Domingo):");
+		if (dia == null || dia.trim().isEmpty()) return;
+		ArrayList<Estudiante> lista = sistema.masGuardiaDia(dia.trim());
+		mostrar("Estudiantes con más guardias el " + dia, lista);
+		if (lista.isEmpty()) {
+			JOptionPane.showMessageDialog(this, "No hay estudiantes con guardias ese día.");
+		}
+	}
+}

@@ -33,8 +33,8 @@ public class Sistema {
 	}
 
 	// Método principal
-	public void planificarGuardia(int id,String tipo,String diaInicio,LocalDate fechaI, LocalDate fechaf,ArrayList<String>ausentes,ArrayList<LocalDate>festivos){
-		HashMap<LocalDate,ArrayList<Persona>>propuestas;
+	public void planificarGuardia(int id,String tipo,String diaInicio,LocalDate fechaI, LocalDate fechaf,ArrayList<String>ausentes,ArrayList<LocalDate>festivos,HashMap<LocalDate,ArrayList<String>>propuestas){
+		HashMap<LocalDate,ArrayList<Persona>>listado =new HashMap<LocalDate,ArrayList<Persona>>();
 		
 
 		if(tipo.equals("Lectivo")){
@@ -49,12 +49,11 @@ public class Sistema {
 			Guardia l = new Guardia(id,diaInicio,fechaI,fechaf,ausentes,festivos);
 			l.planificarPeriodoLectivo(personas);
 			guardias.add(l);
-
 		}
 		else{
 			Guardia r = new Guardia(id,diaInicio,fechaI,fechaf,ausentes,festivos);
-			propuestas=r.obtenerListaPropuesta();
-			r.planificarPeriodoReceso(propuestas,personas);
+			listado=r.obtenerListaPropuesta(propuestas,personas);
+			r.planificarPeriodoReceso(listado,personas);
 			guardias.add(r);
 		}
 		for(Persona p:personas){
